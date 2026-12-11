@@ -856,7 +856,8 @@ function editReview(r){
   paint();
   $("#rSave").onclick=async()=>{
     const body=$("#rBody").value.trim(); if(!body) return toast("Write the review text", true);
-    const row={ reviewer:$("#rName").value.trim()||"Customer", dish:$("#rDish").value.trim()||null, body, rating:+$("#rRating").value,
+    if(!$("#rName").value.trim()) return toast("Add the customer's name as it appears on the original review", true);
+    const row={ reviewer:$("#rName").value.trim(), dish:$("#rDish").value.trim()||null, body, rating:+$("#rRating").value,
                 is_sample:$("#rSample").checked, active:$("#rActive").checked };
     const btn=$("#rSave"); btn.disabled=true; btn.textContent="Saving…";
     try{
@@ -2226,7 +2227,7 @@ const PROFILE_REVIEWS = [
   "Cravings satisfied!",
   "Salamat din po, nasarapan po sila sa pang-world class na suka!",
   "Mam grabe ang sarap! Maraming salamat po! Sa uulitin po!"
-].map(body => ({ body, reviewer:"", dish:"", is_sample:false }));
+].map(body => ({ body, reviewer:"Facebook review", dish:"", is_sample:false }));
 
 function renderReviews(list){
   if(!list.length){ $("#reviews").classList.add("hidden"); return; }
@@ -2248,7 +2249,7 @@ function renderReviews(list){
 }
 if($("#reviews")) (async function loadReviews(){
   try{
-    const r = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=reviewer,dish,body,is_sample&active=eq.true&order=sort,id`,
+    const r = await fetch(`${SUPABASE_URL}/rest/v1/reviews?select=reviewer,dish,body,is_sample&active=eq.true&is_sample=eq.false&order=sort,id`,
                           { headers:{ apikey:SUPABASE_KEY, "Accept-Profile":"febys" } });
     if(!r.ok) throw new Error(r.status);
     const rows = await r.json();
